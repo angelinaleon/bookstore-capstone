@@ -8,12 +8,13 @@ import { Minus, Plus } from 'lucide-react'
  * - Typing is held in a local draft and committed on blur or Enter, so the field can be
  *   cleared while editing. Invalid or empty drafts revert to the current quantity;
  *   values above `max` are clamped. Escape discards the draft.
+ * - `disabled` locks the whole control (for example when a book is out of stock).
  * - `describedBy` should point at the element explaining availability (for example "max reached").
  */
-function QuantityStepper({ id, itemName, value, min = 1, max, onChange, describedBy }) {
+function QuantityStepper({ id, itemName, value, min = 1, max, onChange, describedBy, disabled = false }) {
   const [draft, setDraft] = useState(null)
-  const atMin = value <= min
-  const atMax = value >= max
+  const atMin = disabled || value <= min
+  const atMax = disabled || value >= max
 
   const commit = () => {
     if (draft === null) return
@@ -53,6 +54,7 @@ function QuantityStepper({ id, itemName, value, min = 1, max, onChange, describe
         autoComplete="off"
         aria-label={`Quantity of ${itemName}`}
         aria-describedby={describedBy}
+        disabled={disabled}
         value={draft ?? String(value)}
         onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
         onFocus={(e) => e.target.select()}

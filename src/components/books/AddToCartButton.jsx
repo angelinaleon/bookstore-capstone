@@ -7,8 +7,12 @@ import { ShoppingCart } from 'lucide-react'
  * The single place that adds a book to the cart. Uses CartContext (which clamps to stock)
  * and shows a toast. Out-of-stock books, and books already at their stock limit in the
  * cart, render a disabled button with an explanatory label instead.
+ *
+ * `quantity` (default 1) is how many copies one click adds; it is clamped to what is still
+ * available (stock minus what is already in the cart).
+ * `onAdded` is called after the add, so a parent can reset its quantity picker.
  */
-function AddToCartButton({ book, size = 'sm', className }) {
+function AddToCartButton({ book, quantity = 1, size = 'sm', className, onAdded }) {
   const { items, addItem } = useCart()
   const { showToast } = useToast()
 
@@ -30,10 +34,16 @@ function AddToCartButton({ book, size = 'sm', className }) {
     )
   }
 
+  const toAdd = Math.max(1, Math.min(quantity, book.stock - inCart))
+
   const handleAdd = () => {
-    addItem(book.id)
+    addItem(book.id, toAdd)
+    onAdded?.()
     showToast({
-      message: `“${book.title}” added to your cart.`,
+      message:
+        toAdd > 1
+          ? `${toAdd} copies of “${book.title}” added to your cart.`
+          : `“${book.title}” added to your cart.`,
       action: { label: 'View cart', to: '/cart' },
     })
   }
@@ -44,13 +54,15 @@ function AddToCartButton({ book, size = 'sm', className }) {
       className={className}
       onClick={handleAdd}
       aria-label={
-        inCart > 0
-          ? `Add another copy to cart: ${book.title} (${inCart} already in cart)`
-          : `Add to cart: ${book.title}`
+        toAdd > 1
+          ? `Add ${toAdd} copies to cart: ${book.title}${inCart > 0 ? ` (${inCart} already in cart)` : ''}`
+          : inCart > 0
+            ? `Add another copy to cart: ${book.title} (${inCart} already in cart)`
+            : `Add to cart: ${book.title}`
       }
     >
       <ShoppingCart size={16} aria-hidden="true" />
-      {inCart > 0 ? 'Add another' : 'Add to cart'}
+      {toAdd > 1 ? `Add ${toAdd} to cart` : inCart > 0 ? 'Add another' : 'Add to cart'}
     </Button>
   )
 }

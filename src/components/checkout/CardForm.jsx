@@ -25,7 +25,7 @@ function CardForm({ idPrefix, values, errors, onChange }) {
           autoComplete="cc-number"
           maxLength={23}
           placeholder="4242 4242 4242 4242"
-          hint="Demo only: use 4242 4242 4242 4242. Ending 0002 simulates a declined card."
+          // hint="Demo only: use 4242 4242 4242 4242. Ending 0002 simulates a declined card."
           {...bind('number', formatCardNumber)}
         />
       </div>

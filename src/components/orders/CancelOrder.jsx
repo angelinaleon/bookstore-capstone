@@ -75,8 +75,7 @@ function CancelOrder({ order, nowMs, onUpdated, variant = 'banner' }) {
         <p id={`${id}-status`} className="cancel__status" role="status" tabIndex={-1} ref={statusRef}>
           <Ban size={18} aria-hidden="true" />
           <span>
-            <strong>This order has been cancelled.</strong> It will not be shipped. This is a demo store, so no
-            refund is processed.
+            <strong>This order has been cancelled.</strong> It will not be shipped.
           </span>
         </p>
       </div>

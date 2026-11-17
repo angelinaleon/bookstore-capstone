@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { CircleAlert, LogIn } from 'lucide-react'
-import { mockUser } from '../../data/users.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { validateLogin } from '../../utils/loginValidation.js'
 import Button from '../ui/Button.jsx'
@@ -42,13 +41,6 @@ function LoginForm() {
   const handlePasswordChange = (e) => {
     setPassword(e.target.value)
     if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
-  }
-
-  // Fills the email only. No password is ever filled in, stored or shown.
-  const useDemoEmail = () => {
-    setEmail(mockUser.email)
-    setErrors((prev) => ({ ...prev, email: undefined }))
-    passwordRef.current?.focus()
   }
 
   return (

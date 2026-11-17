@@ -6,6 +6,7 @@
 @import './styles/auth.css';
 @import './styles/cart.css';
 @import './styles/checkout.css';
+@import './styles/product.css';
 
 /* ---------- Design tokens ---------- */
 :root {
