@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="A Quiet Year in Halloway by Peter Lindqvist">
+  <rect width="300" height="450" fill="#7a2e3a"/>
+  <rect x="16" y="16" width="268" height="418" fill="none" stroke="#f3d9a4" stroke-width="2" opacity="0.6"/>
+  <text x="150" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="3" fill="#f3d9a4" opacity="0.8">FICTION</text>
+  <text x="150" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#f3d9a4"><tspan x="150" dy="0">A Quiet Year in</tspan><tspan x="150" dy="38.4">Halloway</tspan></text>
+  <line x1="90" y1="360" x2="210" y2="360" stroke="#f3d9a4" stroke-width="1.5" opacity="0.7"/>
+  <text x="150" y="395" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#f3d9a4">Peter Lindqvist</text>
+</svg>

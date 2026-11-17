@@ -1,0 +1,119 @@
+/* Catalogue page: filter bar */
+
+.filters {
+  margin-bottom: 28px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.filters__top {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.filters__search {
+  flex: 1;
+}
+.filters__toggle {
+  flex: none;
+  min-height: 46px;
+}
+.filters__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+
+.search-box {
+  position: relative;
+}
+.search-box__icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.search-box__input {
+  padding-left: 40px;
+  padding-right: 42px;
+}
+.search-box__input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-box__clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.search-box__clear:hover {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+/* Mobile: the secondary controls collapse behind the "Filters" toggle. */
+.filters__controls {
+  display: none;
+  margin-top: 14px;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+.filters__controls.is-open {
+  display: grid;
+}
+.filters__reset {
+  justify-self: start;
+}
+
+.filters__count {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 640px) {
+  .filters__controls.is-open {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet and up: controls are always visible in one row. */
+@media (min-width: 768px) {
+  .filters {
+    padding: 20px;
+  }
+  .filters__toggle {
+    display: none;
+  }
+  .filters__controls,
+  .filters__controls.is-open {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+  .filters__reset {
+    justify-self: end;
+    min-height: 46px;
+  }
+}
