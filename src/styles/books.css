@@ -1,0 +1,198 @@
+/* Book grid, book card, category cards */
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .book-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (min-width: 1024px) {
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+@media (min-width: 1280px) {
+  .book-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.book-grid > li {
+  display: flex;
+}
+
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.book-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px);
+  border-color: #d3c9b0;
+}
+.book-card:has(.book-card__title a:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.book-card__media {
+  position: relative;
+  padding: 14px 14px 0;
+  background: linear-gradient(180deg, var(--sand), var(--cream));
+}
+.book-card__cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: 0 6px 16px rgba(27, 34, 54, 0.25);
+}
+.book-card--unavailable .book-card__cover {
+  filter: grayscale(0.85);
+  opacity: 0.7;
+}
+
+.book-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 14px;
+}
+.book-card__category {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.book-card__title {
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+.book-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+.book-card__title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Stretch the title link over the whole card so the card is one click target. */
+.book-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.book-card__title a:focus-visible {
+  outline: none;
+}
+.book-card__author {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.book-card__price {
+  margin-top: 4px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.book-card__delivery {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--success);
+  font-weight: 600;
+}
+.book-card__button {
+  position: relative;
+  z-index: 2; /* above the stretched title link */
+  margin-top: auto;
+  width: 100%;
+}
+.book-card__delivery + .book-card__button,
+.book-card__price + .book-card__button {
+  margin-top: 10px;
+}
+.book-card__body > :nth-last-child(2) {
+  margin-bottom: 6px;
+}
+
+/* ---------- Category cards ---------- */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .category-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: 100%;
+  padding: 18px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.category-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.category-card__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 12px;
+}
+.category-card__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.category-card__count {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
