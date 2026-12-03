@@ -3,6 +3,7 @@ import { books } from '../data/books.js'
 import { categories } from '../data/categories.js'
 import { orders } from '../data/orders.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useRecommendations } from '../hooks/useRecommendations.js'
 import BookSection from '../components/books/BookSection.jsx'
 import BenefitsSection from '../components/home/BenefitsSection.jsx'
 import CategorySection from '../components/home/CategorySection.jsx'
@@ -11,6 +12,7 @@ import { getBuyAgainBooks, getFeaturedBooks } from '../utils/recommendations.js'
 
 function HomePage() {
   const { user } = useAuth()
+  const { recommendations } = useRecommendations({ mode: 'home' })
 
   const featured = useMemo(() => getFeaturedBooks(books), [])
   const buyAgain = useMemo(
@@ -30,6 +32,15 @@ function HomePage() {
         action={{ to: '/catalogue', label: 'View all' }}
         books={featured}
       />
+      {user && recommendations.length > 0 && (
+        <BookSection
+          id="recommended-for-you-title"
+          eyebrow="Picked for you"
+          title="Recommended for you"
+          description="Based on books in your order history and cart."
+          books={recommendations}
+        />
+      )}
       <BookSection
         id="buy-again-title"
         eyebrow={user ? `Welcome back, ${user.name.split(' ')[0]}` : undefined}

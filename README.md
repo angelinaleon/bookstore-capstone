@@ -63,12 +63,101 @@ Vite prints the local URL when it starts. By default it is **http://localhost:51
 Other commands:
 
 ```bash
-npm run build      # production build into dist/
-npm run preview    # serve the production build locally
-npx oxlint src     # lint the source code
+npm run build         # production build into dist/
+npm run preview       # serve the production build locally
+npx oxlint src server netlify # lint the source code, server and functions
 ```
 
 `oxlint` is not listed in `package.json`, so `npx` downloads it the first time you run it.
+
+## AI recommendation service
+
+Recommendation explanations are written by an LLM through a shared core module ([`server/reasonsCore.js`](server/reasonsCore.js)) accessed via two adapters:
+1. **Local Node proxy** ([`server/index.js`](server/index.js)): for local development, bound to `127.0.0.1:8787`.
+2. **Netlify Function** ([`netlify/functions/recommendation-reasons.js`](netlify/functions/recommendation-reasons.js)): serverless endpoint routed to `/api/recommendation-reasons` on deployed environments.
+
+Both adapters keep the ICA API key strictly on the server/function side, so it is never sent to the browser. The implementation uses only standard web and Node APIs (`fetch`, `TextEncoder`/`TextDecoder`, `node:http` locally) with no extra runtime dependencies.
+
+### Environment variables
+
+For local development, create a `.env` file in the project root. It is git-ignored (`.env` and `.env.*`), so never commit it:
+
+```bash
+ICA_API_KEY=<your ICA API key>
+ICA_MODEL=<your ICA model name>
+# Optional:
+# ICA_BASE_URL=https://api.servicesessentials.ibm.com/v1
+# PORT=8787
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `ICA_API_KEY` | yes | Bearer token sent to ICA. Server-side only; never prefix it with `VITE_`. On Netlify, flag as "Contains secret values". |
+| `ICA_MODEL` | yes | Model name sent in the chat completions request. |
+| `ICA_BASE_URL` | no | Defaults to `https://api.servicesessentials.ibm.com/v1`. Must be HTTPS (plain HTTP is accepted only for a loopback address). |
+| `PORT` | no | Port the local proxy listens on. Defaults to `8787` (local proxy only). |
+
+### Netlify deployment & secrets configuration
+
+Netlify serves the static frontend from `dist/` and runs the serverless function at `netlify/functions/recommendation-reasons.js`, routed to `/api/recommendation-reasons`.
+
+**Rules for Netlify environment variables:**
+- **Never commit secrets to `netlify.toml`** or repository files.
+- **Never prefix server secrets with `VITE_`** (which would bake them into the client bundle).
+- **Scope:** Variable scope must include **Functions** (or All scopes).
+- **Secret flag:** `ICA_API_KEY` must have **"Contains secret values"** enabled so it is masked in logs/UI and unmasked only in runtime functions.
+- **Deploy requirement:** Environment variable changes take effect on the **next deploy**. Trigger a new deploy (or deploy preview) after updating variables.
+
+#### Setting variables in Netlify UI
+1. Go to **Site configuration** > **Environment variables**.
+2. Click **Add a variable** > **Add a single variable**.
+3. Add `ICA_API_KEY`: set value to your key, check **Contains secret values**, ensure scope includes **Functions**.
+4. Add `ICA_MODEL`: set value to your model name, ensure scope includes **Functions**.
+5. (Optional) Add `ICA_BASE_URL` if using a custom endpoint.
+6. Trigger a new deploy (e.g. **Deploys** > **Trigger deploy** > **Clear cache and deploy site**).
+
+#### Setting variables via Netlify CLI
+```bash
+netlify env:set ICA_API_KEY <your-api-key> --secret
+netlify env:set ICA_MODEL <your-model-name>
+# Optional:
+# netlify env:set ICA_BASE_URL https://api.servicesessentials.ibm.com/v1
+```
+
+### Local development options
+
+To run the application with AI-generated reasons locally, choose either option:
+
+- **Option A: Local proxy + Vite dev server (two terminals)**
+  ```bash
+  # Terminal 1: start the AI proxy (binds to 127.0.0.1:8787)
+  npm run server
+
+  # Terminal 2: start the Vite dev server
+  npm run dev
+  ```
+  Vite's dev proxy in [`vite.config.js`](vite.config.js) automatically forwards `/api` requests to `http://127.0.0.1:8787`.
+
+- **Option B: Netlify CLI**
+  ```bash
+  netlify dev
+  ```
+  Starts both the static frontend and the Netlify Function locally under a single port.
+
+### Rate limiting, timeouts and template fallback
+
+- **Rate limiting:**
+  - Netlify Function uses built-in code-based rate limiting (`config.rateLimit` in the function file): **30 requests per minute per IP**. Note that Netlify rate-limit enforcement can lag by up to ~10 seconds after the limit is reached.
+  - Local server enforces an in-memory limit of **30 requests per minute per IP**.
+- **Timeouts and limits:**
+  - The upstream call to ICA times out after **15 seconds** (well within Netlify's 60-second synchronous function limit), returning a clean `502 { "error": "Unavailable" }` instead of an unhandled platform kill.
+  - Request body size is capped at **16 KB** (max 5 recommendations per request).
+- **Template fallback:**
+  - The application functions fully without the AI service. Deterministic template reasons (e.g. `Because you bought "The Midnight Ledger" (also in Mystery).`) are generated immediately from the in-memory knowledge graph.
+  - If the function/proxy is stopped, misconfigured, times out, is rate-limited, or fails, the client seamlessly retains the template reasons with no errors shown to the user.
+
+`POST /api/recommendation-reasons` accepts `{ "recommendations": [{ "bookId", "title", "evidence": [{ "seedTitle", "via", "label", "source" }] }] }`
+and returns `{ "reasons": { "<bookId>": "<one sentence>" } }`. Only book IDs, titles and evidence labels are sent to the LLM. Server logs contain only structured metadata without sensitive keys, payloads, or upstream bodies.
 
 ## Demo credentials
 
@@ -107,13 +196,17 @@ never reduce the tax. The demo account starts with 1,250 points.
 
 ```text
 bookstore-capstone/
+├── netlify/
+│   └── functions/          # Serverless functions (recommendation-reasons.js)
 ├── public/
 │   └── images/covers/      # 15 local SVG book covers (bk-001 ... bk-015)
+├── server/
+│   ├── index.js            # Local Node proxy (127.0.0.1:8787)
+│   └── reasonsCore.js      # Shared transport-independent LLM reasoning core
 ├── src/
 │   ├── pages/              # Route-level screens: Home, Catalogue, Product, Cart,
 │   │                       #   Checkout, Payment, Confirmation, My Orders, Login, Not Found
 │   ├── components/
-│   │   ├── auth/           # Login form, password field
 │   │   ├── books/          # Book card and grid, add-to-cart button, catalogue filters
 │   │   ├── cart/           # Cart item, coupon form, order summary
 │   │   ├── checkout/       # Address, card form, gift points, price rows, step indicator
@@ -123,15 +216,16 @@ bookstore-capstone/
 │   │   ├── product/        # Product details and not-found state
 │   │   └── ui/             # Shared UI: button, fields, stepper, toast, empty state, rating
 │   ├── context/            # Auth, cart and toast providers
-│   ├── hooks/              # useAuth, useCart, useToast, useCatalogueFilters, ...
+│   ├── hooks/              # useAuth, useCart, useRecommendations, useCatalogueFilters, ...
 │   ├── data/               # Mock books, categories, coupons, users and orders
-│   ├── utils/              # Pricing, cart, order store, payment simulation, validation, dates
+│   ├── utils/              # Pricing, cart, order store, bookGraph, recommendationApi, ...
 │   ├── styles/             # Plain CSS split by area (ui, layout, books, cart, checkout, ...)
 │   ├── App.jsx             # Routes
 │   ├── main.jsx            # Providers and app entry
 │   └── index.css           # Design tokens, base styles, style imports
 ├── .oxlintrc.json          # Oxlint configuration
 ├── index.html
+├── netlify.toml            # Netlify build & function directory configuration
 ├── package.json
 └── vite.config.js
 ```
@@ -143,8 +237,8 @@ The repository does **not** contain an automated test suite. Quality checks were
 **Commands you can run:**
 
 ```bash
-npx oxlint src     # static analysis
-npm run build      # confirms the app compiles and bundles
+npx oxlint src server netlify # static analysis on frontend, server and Netlify functions
+npm run build                 # confirms the app compiles and bundles
 ```
 
 **Browser checks during development.** As each feature was finished, it was exercised in headless
