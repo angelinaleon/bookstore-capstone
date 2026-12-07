@@ -2,12 +2,16 @@ import { ArrowLeft, ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem.jsx'
 import OrderSummary from '../components/cart/OrderSummary.jsx'
+import BookSection from '../components/books/BookSection.jsx'
 import Button from '../components/ui/Button.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
+import { useRecommendations } from '../hooks/useRecommendations.js'
 import { useToast } from '../hooks/useToast.js'
 
 function CartPage() {
+  const { user } = useAuth()
   const {
     items,
     itemCount,
@@ -22,6 +26,7 @@ function CartPage() {
     applyCoupon,
     removeCoupon,
   } = useCart()
+  const { recommendations } = useRecommendations({ mode: 'cart' })
   const { showToast } = useToast()
 
   const handleRemove = (book) => {
@@ -81,6 +86,17 @@ function CartPage() {
           onRemoveCoupon={removeCoupon}
         />
       </div>
+
+      {user && recommendations.length > 0 && (
+        <BookSection
+          id="cart-recommendations-title"
+          eyebrow="Pair with your cart"
+          title="Recommended for your cart"
+          description="Books related to the items currently in your cart."
+          books={recommendations}
+          className="cart-recommendations"
+        />
+      )}
     </div>
   )
 }

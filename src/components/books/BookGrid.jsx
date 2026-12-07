@@ -4,11 +4,17 @@ import BookCard from './BookCard.jsx'
 function BookGrid({ books }) {
   return (
     <ul className="book-grid">
-      {books.map((book) => (
-        <li key={book.id}>
-          <BookCard book={book} />
-        </li>
-      ))}
+      {books.map((item) => {
+        const book = item.book ?? item
+        const reason = item.reason
+        const reasonSource = item.reasonSource
+
+        return (
+          <li key={book.id}>
+            <BookCard book={book} reason={reason} reasonSource={reasonSource} />
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -297,3 +297,10 @@
 .coupon__status:empty {
   display: none;
 }
+
+/* ---------- Cart recommendations ---------- */
+.cart-recommendations {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}

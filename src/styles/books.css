@@ -132,6 +132,33 @@
 .book-card__price + .book-card__button {
   margin-top: 10px;
 }
+.book-card__reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.book-card__reason-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.book-card__reason-text {
+  flex: 1;
+}
 .book-card__body > :nth-last-child(2) {
   margin-bottom: 6px;
 }
