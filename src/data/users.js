@@ -29,15 +29,15 @@
 /** @type {User} */
 export const mockUser = {
   id: 'user-demo',
-  name: 'Angelina León',
+  name: 'Jane Doe',
   email: 'demo@example.com',
   giftPoints: 1250,
   savedAddresses: [
     {
       id: 'addr-001',
       label: 'Home',
-      firstName: 'Angelina',
-      lastName: 'León',
+      firstName: 'Jane',
+      lastName: 'Doe',
       line1: '742 Maple Street',
       line2: 'Apt 3B',
       city: 'Portland',

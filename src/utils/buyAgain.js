@@ -54,6 +54,7 @@ export function describeBuyAgain(orderId, { toAdd, skipped }) {
   return { tone: skipped.length > 0 ? 'info' : 'success', message: parts.join(' ') }
 }
 
-/** "Angelina Leon, Portland, OR": a one-line delivery summary for lists. */
+
+/** "Jane Doe, Portland, OR": a one-line delivery summary for lists. */
 export const summarizeAddress = (a) =>
   `${a.firstName} ${a.lastName}, ${[a.city, a.state].filter(Boolean).join(', ')}`
