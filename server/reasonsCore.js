@@ -1,6 +1,6 @@
 // Transport-independent core logic for AI recommendation reasons.
 //
-// Shared between the local HTTP server (server/index.js) and the Netlify Function.
+// Used by the local HTTP server (server/index.js).
 // Contains no dependency on node:http or Buffer-only APIs.
 
 export const ROUTE = '/api/recommendation-reasons'
